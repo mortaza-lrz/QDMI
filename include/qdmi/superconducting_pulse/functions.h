@@ -69,15 +69,15 @@ extern "C" {
 /// example, because the session is not initialized with @ref
 /// QDMI_session_initialize.
 /// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
-typedef int QDMI_session_query_sc_pulse_granularity(
-    QDMI_Session session, QDMI_SC_Pulse_Granularity *value);
+typedef int
+QDMI_session_query_sc_pulse_granularity(QDMI_Session session,
+                                        QDMI_SC_Pulse_Granularity *value);
 
 /** @} */ // end of superconducting_pulse_session_interface
 
 struct QDMI_SCPulse_Interface_impl_d {
   /// @see QDMI_session_query_sc_pulse_granularity
-  QDMI_session_query_sc_pulse_granularity
-      *session_query_sc_pulse_granularity{};
+  QDMI_session_query_sc_pulse_granularity *session_query_sc_pulse_granularity{};
 };
 
 /** @} */ // end of superconducting_pulse_interface
