@@ -29,6 +29,18 @@ extern "C" {
 
 // NOLINTBEGIN(modernize-use-using)
 
+// Forward-declare opaque handles to prevent exposing internal structs
+
+/// A handle for a pulse parameter.
+///
+/// An opaque pointer to an implementation of the QDMI pulse parameter
+/// concept. A pulse parameter is a variable that can be adjusted to modify
+/// the behavior of a pulse, such as its amplitude or duration. Each
+/// implementation of the @ref superconducting_pulse_interface
+/// "superconducting pulse interface" defines the actual implementation of
+/// the concept.
+typedef struct QDMI_SCPulseParameter_impl_d *QDMI_SCPulseParameter;
+
 /// The function table of the @ref superconducting_pulse_interface
 /// "superconducting pulse interface".
 ///
