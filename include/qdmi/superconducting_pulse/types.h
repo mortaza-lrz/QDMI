@@ -34,9 +34,14 @@ extern "C" {
 /// A handle for a pulse parameter.
 ///
 /// An opaque pointer to an implementation of the QDMI pulse parameter
-/// concept. A pulse parameter is a variable that can be adjusted to modify
-/// the behavior of a pulse, such as its amplitude or duration. Each
-/// implementation of the @ref superconducting_pulse_interface
+/// concept. A pulse parameter is a named, ranged pulse-control quantity a
+/// device exposes by name, for example, a proprietary calibration knob.
+/// Quantities that most superconducting QPUs share (sample duration,
+/// PI-pulse duration, amplitude range, carrier frequency) are additionally
+/// exposed as their own typed query functions (see, for example, @ref
+/// QDMI_session_query_sc_qubit_pulse_sample_duration) so that a client does
+/// not have to resolve a name string to use them. Each implementation of the
+/// @ref superconducting_pulse_interface
 /// "superconducting pulse interface" defines the actual implementation of
 /// the concept.
 typedef struct QDMI_SCPulseParameter_impl_d *QDMI_SCPulseParameter;

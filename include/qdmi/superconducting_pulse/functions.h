@@ -82,7 +82,8 @@ QDMI_session_query_sc_pulse_granularity(QDMI_Session session,
 /// Query a pulse parameter's name.
 ///
 /// The name identifies the parameter, for example, when referenced from an
-/// OpenPulse program.
+/// OpenPulse program. This name is a device-defined string rather than a
+/// fixed QDMI identifier; see @ref QDMI_SCPulseParameter.
 ///
 /// @param[in] session is the session used for the query. Must not be @c NULL.
 /// @param[in] parameter is the pulse parameter to query. Must not be @c NULL.
