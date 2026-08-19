@@ -24,13 +24,16 @@
 #pragma once
 
 #include "qdmi/core.h"
+#include "qdmi/superconducting.h"
 #include "qdmi/superconducting_pulse/constants.h"
 #include "qdmi/superconducting_pulse/types.h"
 
 #ifdef __cplusplus
 #include <cstddef>
+#include <cstdint>
 #else
 #include <stddef.h>
+#include <stdint.h>
 #endif
 
 #ifdef __cplusplus
@@ -159,6 +162,167 @@ typedef int QDMI_session_query_sc_pulse_parameter_range_min(
 typedef int QDMI_session_query_sc_pulse_parameter_range_max(
     QDMI_Session session, QDMI_SCPulseParameter parameter, double *value);
 
+/// Query a site's pulse sample duration.
+///
+/// The sample duration is the length of a single sample, the unit of time in
+/// which an OpenPulse program targeting this site is quantized. It is
+/// returned in units of the scale factor returned by @ref
+/// QDMI_session_query_sc_duration_scale_factor, the same convention used for
+/// @ref QDMI_session_query_sc_operation_duration.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] qubit is the site to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the sample
+/// duration will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the sample duration was successfully
+/// retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p qubit, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the site's sample duration.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the
+/// sample duration can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_qubit_pulse_sample_duration(
+    QDMI_Session session, QDMI_SCQubit qubit, uint64_t *value);
+
+/// Query a site's PI-pulse duration.
+///
+/// The PI-pulse duration is a calibration-derived reference value tied to the
+/// site's Rabi frequency (the time it takes to fully invert the qubit's
+/// state). It is returned in units of the scale factor returned by @ref
+/// QDMI_session_query_sc_duration_scale_factor, the same convention used for
+/// @ref QDMI_session_query_sc_operation_duration.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] qubit is the site to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the PI-pulse
+/// duration will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the PI-pulse duration was successfully
+/// retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p qubit, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the site's PI-pulse duration.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the
+/// PI-pulse duration can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_qubit_pulse_pi_duration(QDMI_Session session,
+                                                          QDMI_SCQubit qubit,
+                                                          uint64_t *value);
+
+/// Query the minimum amplitude a pulse targeting a site may use.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] qubit is the site to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the minimum
+/// amplitude will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the minimum amplitude was successfully
+/// retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p qubit, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the site's minimum pulse amplitude.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the
+/// minimum amplitude can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_qubit_pulse_amplitude_range_min(
+    QDMI_Session session, QDMI_SCQubit qubit, double *value);
+
+/// Query the maximum amplitude a pulse targeting a site may use.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] qubit is the site to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the maximum
+/// amplitude will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the maximum amplitude was successfully
+/// retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p qubit, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the site's maximum pulse amplitude.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the
+/// maximum amplitude can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_qubit_pulse_amplitude_range_max(
+    QDMI_Session session, QDMI_SCQubit qubit, double *value);
+
+/// Query a site's carrier frequency, in Hertz.
+///
+/// The carrier frequency is the qubit's transition frequency; a pulse's
+/// envelope must be modulated with this frequency to address the intended
+/// qubit.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] qubit is the site to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the carrier
+/// frequency will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the carrier frequency was successfully
+/// retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p qubit, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the site's carrier frequency.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the
+/// carrier frequency can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_qubit_pulse_carrier_frequency(
+    QDMI_Session session, QDMI_SCQubit qubit, double *value);
+
+/// Query the pulse parameters available at a given site.
+///
+/// The returned @ref QDMI_SCPulseParameter "parameters" enumerate whatever
+/// pulse-control quantities the device wants to expose at this site by name,
+/// typically quantities without a standard equivalent elsewhere in this
+/// interface, since the common ones already have their own functions (@ref
+/// QDMI_session_query_sc_qubit_pulse_sample_duration, @ref
+/// QDMI_session_query_sc_qubit_pulse_pi_duration, @ref
+/// QDMI_session_query_sc_qubit_pulse_amplitude_range_min, @ref
+/// QDMI_session_query_sc_qubit_pulse_amplitude_range_max, @ref
+/// QDMI_session_query_sc_qubit_pulse_carrier_frequency) and do not need to be
+/// looked up by name here as well. Each returned handle can be queried
+/// further via @ref QDMI_session_query_sc_pulse_parameter_name, @ref
+/// QDMI_session_query_sc_pulse_parameter_range_min, and @ref
+/// QDMI_session_query_sc_pulse_parameter_range_max.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] qubit is the site to query. Must not be @c NULL.
+/// @param[in] size is the number of elements of type @ref
+/// QDMI_SCPulseParameter that the parameter @p values points to. Must be
+/// greater than or equal to the number of pulse parameters available at the
+/// site, except when @p values is @c NULL, in which case it is ignored.
+/// @param[out] values is a pointer to the memory location where the pulse
+/// parameters will be stored. If this is @c NULL, it is ignored.
+/// @param[out] size_ret is the actual number of elements of type @ref
+/// QDMI_SCPulseParameter being queried. If this is @c NULL, it is ignored.
+///
+/// @returns @ref QDMI_SUCCESS if, when the @p values is not @c NULL, the
+/// pulse parameters were retrieved successfully.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if
+/// - @p session or @p qubit is @c NULL, or
+/// - @p values is not @c NULL and @p size is less than the number of pulse
+///   parameters available at the site.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not expose any additional pulse parameters at this site.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and querying
+/// pulse parameters is supported, but they cannot be queried in the current
+/// state of the session, for example, because the session is not
+/// initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_qubit_pulse_parameters(
+    QDMI_Session session, QDMI_SCQubit qubit, size_t size,
+    QDMI_SCPulseParameter *values, size_t *size_ret);
+
 /** @} */ // end of superconducting_pulse_session_interface
 
 struct QDMI_SCPulse_Interface_impl_d {
@@ -173,6 +337,24 @@ struct QDMI_SCPulse_Interface_impl_d {
   /// @see QDMI_session_query_sc_pulse_parameter_range_max
   QDMI_session_query_sc_pulse_parameter_range_max
       *session_query_sc_pulse_parameter_range_max{};
+  /// @see QDMI_session_query_sc_qubit_pulse_sample_duration
+  QDMI_session_query_sc_qubit_pulse_sample_duration
+      *session_query_sc_qubit_pulse_sample_duration{};
+  /// @see QDMI_session_query_sc_qubit_pulse_pi_duration
+  QDMI_session_query_sc_qubit_pulse_pi_duration
+      *session_query_sc_qubit_pulse_pi_duration{};
+  /// @see QDMI_session_query_sc_qubit_pulse_amplitude_range_min
+  QDMI_session_query_sc_qubit_pulse_amplitude_range_min
+      *session_query_sc_qubit_pulse_amplitude_range_min{};
+  /// @see QDMI_session_query_sc_qubit_pulse_amplitude_range_max
+  QDMI_session_query_sc_qubit_pulse_amplitude_range_max
+      *session_query_sc_qubit_pulse_amplitude_range_max{};
+  /// @see QDMI_session_query_sc_qubit_pulse_carrier_frequency
+  QDMI_session_query_sc_qubit_pulse_carrier_frequency
+      *session_query_sc_qubit_pulse_carrier_frequency{};
+  /// @see QDMI_session_query_sc_qubit_pulse_parameters
+  QDMI_session_query_sc_qubit_pulse_parameters
+      *session_query_sc_qubit_pulse_parameters{};
 };
 
 /** @} */ // end of superconducting_pulse_interface
