@@ -323,6 +323,62 @@ typedef int QDMI_session_query_sc_qubit_pulse_parameters(
     QDMI_Session session, QDMI_SCQubit qubit, size_t size,
     QDMI_SCPulseParameter *values, size_t *size_ret);
 
+/// Query an operation's pulse-level implementation, as an OpenPulse program.
+///
+/// This is the pulse-level realization of the operation on the given qubits
+/// with the given parameter values, expressed directly as an OpenPulse
+/// program. There is no separate handle type for a pulse implementation: an
+/// operation has exactly one pulse implementation for a given set of qubits
+/// and parameters, so it is queried the same way as any other per-operation
+/// fact, such as @ref QDMI_session_query_sc_operation_duration.
+///
+/// Not every operation has one. A QPU typically only calibrates pulses for
+/// its native operations; anything else (for example, a composite gate that
+/// a compiler decomposes into native operations before it ever reaches the
+/// device) may have no pulse-level realization the device can report,
+/// independent of whether the operation itself is otherwise fully supported.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] operation is the operation to query. Must not be @c NULL.
+/// @param[in] qubits is a pointer to an array of @ref QDMI_SCQubit "qubits"
+/// that the operation is applied to. The qubits must match one of the tuples
+/// returned by @ref QDMI_session_query_sc_operation_qubits for the
+/// operation.
+/// @param[in] params is a pointer to an array of parameter values for the
+/// operation. The parameters must be in the same order as defined by the QPU
+/// implementation for the operation.
+/// @param[in] size is the number of `char`s that fit into @p value. Must be
+/// greater than or equal to the number of `char`s required for the OpenPulse
+/// program, except when @p value is @c NULL, in which case it is ignored.
+/// @param[out] value is a pointer to the memory location where the OpenPulse
+/// program will be stored. If this is @c NULL, it is ignored.
+/// @param[out] size_ret is the actual number of `char`s of the OpenPulse
+/// program being queried, including the terminating null character `'\0'`.
+/// If this is @c NULL, it is ignored.
+///
+/// @returns @ref QDMI_SUCCESS if, when the @p value is not @c NULL or @p
+/// size_ret is not @c NULL, the OpenPulse program or the number of `char`s,
+/// respectively, was retrieved successfully.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if
+/// - @p session or @p operation is @c NULL,
+/// - @p qubits does not match one of the tuples returned by @ref
+///   QDMI_session_query_sc_operation_qubits for the operation,
+/// - @p params does not match the expected parameters for the operation, or
+/// - @p value is not @c NULL and @p size is less than the number of `char`s
+///   required for the OpenPulse program.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not report a pulse-level implementation for this operation, for
+/// example, because the operation is not one of the QPU's native operations
+/// and is only ever realized as a sequence of other, native operations.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and pulse
+/// implementations can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_operation_pulse_program(
+    QDMI_Session session, QDMI_SCOperation operation,
+    const QDMI_SCQubit *qubits, const double *params, size_t size, char *value,
+    size_t *size_ret);
+
 /** @} */ // end of superconducting_pulse_session_interface
 
 struct QDMI_SCPulse_Interface_impl_d {
@@ -355,6 +411,9 @@ struct QDMI_SCPulse_Interface_impl_d {
   /// @see QDMI_session_query_sc_qubit_pulse_parameters
   QDMI_session_query_sc_qubit_pulse_parameters
       *session_query_sc_qubit_pulse_parameters{};
+  /// @see QDMI_session_query_sc_operation_pulse_program
+  QDMI_session_query_sc_operation_pulse_program
+      *session_query_sc_operation_pulse_program{};
 };
 
 /** @} */ // end of superconducting_pulse_interface
