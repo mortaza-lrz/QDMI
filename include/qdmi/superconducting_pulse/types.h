@@ -46,6 +46,23 @@ extern "C" {
 /// the concept.
 typedef struct QDMI_SCPulseParameter_impl_d *QDMI_SCPulseParameter;
 
+/// A handle for a pulse implementation.
+///
+/// An opaque pointer to an implementation of the QDMI pulse implementation
+/// concept. A pulse implementation is one of possibly several named,
+/// alternative pulse-level realizations a device offers for an operation on a
+/// given tuple of qubits, for example, differently shaped pulses that all
+/// realize the same gate. It is queried via @ref
+/// QDMI_session_query_sc_operation_pulse_implementations and resolved to its
+/// device-defined name via @ref
+/// QDMI_session_query_sc_pulse_implementation_name; the name can then be
+/// passed to @ref QDMI_session_query_sc_operation_pulse_program to obtain
+/// that specific implementation's OpenPulse program instead of the device's
+/// default one. Each implementation of the @ref superconducting_pulse_interface
+/// "superconducting pulse interface" defines the actual implementation of the
+/// concept.
+typedef struct QDMI_SCPulseImplementation_impl_d *QDMI_SCPulseImplementation;
+
 /// A handle for a pulse channel.
 ///
 /// An opaque pointer to an implementation of the QDMI pulse channel concept.

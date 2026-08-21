@@ -323,14 +323,95 @@ typedef int QDMI_session_query_sc_qubit_pulse_parameters(
     QDMI_Session session, QDMI_SCQubit qubit, size_t size,
     QDMI_SCPulseParameter *values, size_t *size_ret);
 
+/// Query the pulse implementations available for an operation.
+///
+/// A QPU may offer more than one named, alternative pulse-level realization
+/// for the same operation on the same tuple of qubits, for example,
+/// differently shaped pulses that all realize the same gate. Each returned
+/// @ref QDMI_SCPulseImplementation "implementation" can be resolved to its
+/// device-defined name via @ref
+/// QDMI_session_query_sc_pulse_implementation_name and passed to @ref
+/// QDMI_session_query_sc_operation_pulse_program to obtain that specific
+/// implementation's OpenPulse program.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] operation is the operation to query. Must not be @c NULL.
+/// @param[in] qubits is a pointer to an array of @ref QDMI_SCQubit "qubits"
+/// that the operation is applied to. The qubits must match one of the tuples
+/// returned by @ref QDMI_session_query_sc_operation_qubits for the
+/// operation.
+/// @param[in] size is the number of elements of type @ref
+/// QDMI_SCPulseImplementation that the parameter @p values points to. Must be
+/// greater than or equal to the number of pulse implementations available for
+/// the operation, except when @p values is @c NULL, in which case it is
+/// ignored.
+/// @param[out] values is a pointer to the memory location where the pulse
+/// implementations will be stored. If this is @c NULL, it is ignored.
+/// @param[out] size_ret is the actual number of elements of type @ref
+/// QDMI_SCPulseImplementation being queried. If this is @c NULL, it is
+/// ignored.
+///
+/// @returns @ref QDMI_SUCCESS if, when the @p values is not @c NULL, the
+/// pulse implementations were retrieved successfully.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if
+/// - @p session or @p operation is @c NULL,
+/// - @p qubits does not match one of the tuples returned by @ref
+///   QDMI_session_query_sc_operation_qubits for the operation, or
+/// - @p values is not @c NULL and @p size is less than the number of pulse
+///   implementations available for the operation.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not offer more than one pulse implementation for this operation.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and pulse
+/// implementations can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_operation_pulse_implementations(
+    QDMI_Session session, QDMI_SCOperation operation,
+    const QDMI_SCQubit *qubits, size_t size, QDMI_SCPulseImplementation *values,
+    size_t *size_ret);
+
+/// Query a pulse implementation's name.
+///
+/// The name identifies the implementation, as a device-defined string rather
+/// than a fixed QDMI identifier; it is the value to pass as the
+/// @p implementation argument of @ref
+/// QDMI_session_query_sc_operation_pulse_program.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] implementation is the pulse implementation to query. Must not
+/// be @c NULL.
+/// @param[in] size is the number of `char`s that fit into @p value. Must be
+/// greater than or equal to the number of `char`s required for the
+/// implementation's name, except when @p value is @c NULL, in which case it
+/// is ignored.
+/// @param[out] value is a pointer to the memory location where the
+/// implementation's name will be stored. If this is @c NULL, it is ignored.
+/// @param[out] size_ret is the actual number of `char`s of the name being
+/// queried, including the terminating null character `'\0'`. If this is @c
+/// NULL, it is ignored.
+///
+/// @returns @ref QDMI_SUCCESS if, when the @p value is not @c NULL or @p
+/// size_ret is not @c NULL, the implementation's name or the number of
+/// `char`s, respectively, was retrieved successfully.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if
+/// - @p session or @p implementation is @c NULL, or
+/// - @p value is not @c NULL and @p size is less than the number of `char`s
+///   required for the implementation's name.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and pulse
+/// implementations can be queried, but the name cannot be queried in the
+/// current state of the session, for example, because the session is not
+/// initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_implementation_name(
+    QDMI_Session session, QDMI_SCPulseImplementation implementation,
+    size_t size, char *value, size_t *size_ret);
+
 /// Query an operation's pulse-level implementation, as an OpenPulse program.
 ///
 /// This is the pulse-level realization of the operation on the given qubits
 /// with the given parameter values, expressed directly as an OpenPulse
-/// program. There is no separate handle type for a pulse implementation: an
-/// operation has exactly one pulse implementation for a given set of qubits
-/// and parameters, so it is queried the same way as any other per-operation
-/// fact, such as @ref QDMI_session_query_sc_operation_duration.
+/// program, and is queried the same way as any other per-operation fact,
+/// such as @ref QDMI_session_query_sc_operation_duration.
 ///
 /// Not every operation has one. A QPU typically only calibrates pulses for
 /// its native operations; anything else (for example, a composite gate that
@@ -344,6 +425,11 @@ typedef int QDMI_session_query_sc_qubit_pulse_parameters(
 /// that the operation is applied to. The qubits must match one of the tuples
 /// returned by @ref QDMI_session_query_sc_operation_qubits for the
 /// operation.
+/// @param[in] implementation selects which of the operation's pulse
+/// implementations to query. If this is @c NULL, the device's default
+/// implementation is queried; otherwise, it must be one of the handles
+/// returned by @ref QDMI_session_query_sc_operation_pulse_implementations for
+/// the operation and qubits.
 /// @param[in] params is a pointer to an array of parameter values for the
 /// operation. The parameters must be in the same order as defined by the QPU
 /// implementation for the operation.
@@ -363,6 +449,9 @@ typedef int QDMI_session_query_sc_qubit_pulse_parameters(
 /// - @p session or @p operation is @c NULL,
 /// - @p qubits does not match one of the tuples returned by @ref
 ///   QDMI_session_query_sc_operation_qubits for the operation,
+/// - @p implementation is not @c NULL and does not match one of the handles
+///   returned by @ref QDMI_session_query_sc_operation_pulse_implementations
+///   for the operation and qubits,
 /// - @p params does not match the expected parameters for the operation, or
 /// - @p value is not @c NULL and @p size is less than the number of `char`s
 ///   required for the OpenPulse program.
@@ -376,8 +465,8 @@ typedef int QDMI_session_query_sc_qubit_pulse_parameters(
 /// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
 typedef int QDMI_session_query_sc_operation_pulse_program(
     QDMI_Session session, QDMI_SCOperation operation,
-    const QDMI_SCQubit *qubits, const double *params, size_t size, char *value,
-    size_t *size_ret);
+    const QDMI_SCQubit *qubits, QDMI_SCPulseImplementation implementation,
+    const double *params, size_t size, char *value, size_t *size_ret);
 
 /// Query a list of @ref QDMI_SCPulseChannel "pulse channels" available on the
 /// QPU.
@@ -695,6 +784,12 @@ struct QDMI_SCPulse_Interface_impl_d {
   /// @see QDMI_session_query_sc_qubit_pulse_parameters
   QDMI_session_query_sc_qubit_pulse_parameters
       *session_query_sc_qubit_pulse_parameters{};
+  /// @see QDMI_session_query_sc_operation_pulse_implementations
+  QDMI_session_query_sc_operation_pulse_implementations
+      *session_query_sc_operation_pulse_implementations{};
+  /// @see QDMI_session_query_sc_pulse_implementation_name
+  QDMI_session_query_sc_pulse_implementation_name
+      *session_query_sc_pulse_implementation_name{};
   /// @see QDMI_session_query_sc_operation_pulse_program
   QDMI_session_query_sc_operation_pulse_program
       *session_query_sc_operation_pulse_program{};
