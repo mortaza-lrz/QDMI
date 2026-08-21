@@ -46,6 +46,18 @@ extern "C" {
 /// the concept.
 typedef struct QDMI_SCPulseParameter_impl_d *QDMI_SCPulseParameter;
 
+/// A handle for a pulse channel.
+///
+/// An opaque pointer to an implementation of the QDMI pulse channel concept.
+/// A pulse channel is a physical channel a pulse can be targeted at, for
+/// example, a qubit's drive or readout line, corresponding to a `port` in an
+/// OpenPulse program. This is only meaningful for QPUs whose pulse
+/// granularity includes @ref QDMI_SC_PULSE_GRANULARITY_CHANNEL; see @ref
+/// QDMI_session_query_sc_pulse_granularity. Each implementation of the @ref
+/// superconducting_pulse_interface "superconducting pulse interface" defines
+/// the actual implementation of the concept.
+typedef struct QDMI_SCPulseChannel_impl_d *QDMI_SCPulseChannel;
+
 /// The function table of the @ref superconducting_pulse_interface
 /// "superconducting pulse interface".
 ///

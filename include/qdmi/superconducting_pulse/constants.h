@@ -53,6 +53,24 @@ typedef enum QDMI_SC_PULSE_GRANULARITY_T {
   QDMI_SC_PULSE_GRANULARITY_SITEANDCHANNEL = 2,
 } QDMI_SC_Pulse_Granularity;
 
+/**
+ * @brief Enum of the kinds of pulse channel a @ref QDMI_SCPulseChannel can
+ * be.
+ * @details Corresponds to the kinds of `port` an OpenPulse program can
+ * reference, for example, a channel used to drive a qubit or to read out
+ * its state.
+ */
+typedef enum QDMI_SC_PULSE_CHANNEL_TYPE_T {
+  /// A channel used to drive a qubit, for example, to apply single- or
+  /// two-qubit gates.
+  QDMI_SC_PULSE_CHANNEL_TYPE_DRIVE = 0,
+  /// A channel used to read out a qubit's state.
+  QDMI_SC_PULSE_CHANNEL_TYPE_READOUT = 1,
+  /// The channel serves a purpose not covered by the other values of this
+  /// enum.
+  QDMI_SC_PULSE_CHANNEL_TYPE_CUSTOM = 2,
+} QDMI_SC_Pulse_Channel_Type;
+
 // NOLINTEND(cppcoreguidelines-use-enum-class, performance-enum-size,
 // modernize-use-using)
 

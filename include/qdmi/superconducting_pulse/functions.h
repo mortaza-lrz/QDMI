@@ -379,6 +379,290 @@ typedef int QDMI_session_query_sc_operation_pulse_program(
     const QDMI_SCQubit *qubits, const double *params, size_t size, char *value,
     size_t *size_ret);
 
+/// Query a list of @ref QDMI_SCPulseChannel "pulse channels" available on the
+/// QPU.
+///
+/// Only meaningful for QPUs whose pulse granularity includes @ref
+/// QDMI_SC_PULSE_GRANULARITY_CHANNEL; see @ref
+/// QDMI_session_query_sc_pulse_granularity.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] size is the number of elements of type @ref
+/// QDMI_SCPulseChannel that the parameter @p values points to. Must be
+/// greater than or equal to the number of pulse channels, except when @p
+/// values is @c NULL, in which case it is ignored.
+/// @param[out] values is a pointer to the memory location where the pulse
+/// channels will be stored. If this is @c NULL, it is ignored.
+/// @param[out] size_ret is the actual number of elements of type @ref
+/// QDMI_SCPulseChannel being queried. If this is @c NULL, it is ignored.
+///
+/// @returns @ref QDMI_SUCCESS if, when the @p values is not @c NULL, the
+/// pulse channels were retrieved successfully.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if
+/// - @p session is @c NULL, or
+/// - @p values is not @c NULL and @p size is less than the number of pulse
+///   channels.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support pulse targeting at the channel granularity.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and pulse
+/// channels can be queried, but not in the current state of the session, for
+/// example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_channels(QDMI_Session session,
+                                                 size_t size,
+                                                 QDMI_SCPulseChannel *values,
+                                                 size_t *size_ret);
+
+/// Query a pulse channel's identifier.
+///
+/// The identifier corresponds to the `port` name a client would reference
+/// when writing an OpenPulse program that targets this channel.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] channel is the pulse channel to query. Must not be @c NULL.
+/// @param[in] size is the number of `char`s that fit into @p value. Must be
+/// greater than or equal to the number of `char`s required for the
+/// identifier, except when @p value is @c NULL, in which case it is ignored.
+/// @param[out] value is a pointer to the memory location where the
+/// identifier will be stored. If this is @c NULL, it is ignored.
+/// @param[out] size_ret is the actual number of `char`s of the identifier
+/// being queried, including the terminating null character `'\0'`. If this
+/// is @c NULL, it is ignored.
+///
+/// @returns @ref QDMI_SUCCESS if, when the @p value is not @c NULL or @p
+/// size_ret is not @c NULL, the identifier or the number of `char`s,
+/// respectively, was retrieved successfully.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if
+/// - @p session or @p channel is @c NULL, or
+/// - @p value is not @c NULL and @p size is less than the number of `char`s
+///   required for the identifier.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and pulse
+/// channels can be queried, but the identifier cannot be queried in the
+/// current state of the session, for example, because the session is not
+/// initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_channel_id(QDMI_Session session,
+                                                   QDMI_SCPulseChannel channel,
+                                                   size_t size, char *value,
+                                                   size_t *size_ret);
+
+/// Query a pulse channel's type.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] channel is the pulse channel to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the channel's
+/// type will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the channel's type was successfully
+/// retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p channel, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and pulse
+/// channels can be queried, but the type cannot be queried in the current
+/// state of the session, for example, because the session is not
+/// initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int
+QDMI_session_query_sc_pulse_channel_type(QDMI_Session session,
+                                         QDMI_SCPulseChannel channel,
+                                         QDMI_SC_Pulse_Channel_Type *value);
+
+/// Query the sites a pulse channel can target.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] channel is the pulse channel to query. Must not be @c NULL.
+/// @param[in] size is the number of elements of type @ref QDMI_SCQubit that
+/// the parameter @p values points to. Must be greater than or equal to the
+/// number of sites the channel can target, except when @p values is @c NULL,
+/// in which case it is ignored.
+/// @param[out] values is a pointer to the memory location where the sites
+/// will be stored. If this is @c NULL, it is ignored.
+/// @param[out] size_ret is the actual number of elements of type @ref
+/// QDMI_SCQubit being queried. If this is @c NULL, it is ignored.
+///
+/// @returns @ref QDMI_SUCCESS if, when the @p values is not @c NULL, the
+/// sites were retrieved successfully.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if
+/// - @p session or @p channel is @c NULL, or
+/// - @p values is not @c NULL and @p size is less than the number of sites
+///   the channel can target.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and pulse
+/// channels can be queried, but the targetable sites cannot be queried in the
+/// current state of the session, for example, because the session is not
+/// initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_channel_qubits(
+    QDMI_Session session, QDMI_SCPulseChannel channel, size_t size,
+    QDMI_SCQubit *values, size_t *size_ret);
+
+/// Query a pulse channel's sample duration.
+///
+/// Returned in units of the scale factor returned by @ref
+/// QDMI_session_query_sc_duration_scale_factor, the same convention used for
+/// @ref QDMI_session_query_sc_qubit_pulse_sample_duration.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] channel is the pulse channel to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the sample
+/// duration will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the sample duration was successfully
+/// retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p channel, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the channel's sample duration.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the
+/// sample duration can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_channel_sample_duration(
+    QDMI_Session session, QDMI_SCPulseChannel channel, uint64_t *value);
+
+/// Query a pulse channel's granularity.
+///
+/// The granularity is the minimum number of samples a pulse targeting this
+/// channel must consist of, expressed as a plain sample count (not a
+/// duration; multiply by the channel's sample duration to obtain a physical
+/// time).
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] channel is the pulse channel to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the
+/// granularity will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the granularity was successfully retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p channel, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the channel's granularity.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the
+/// granularity can be queried, but not in the current state of the session,
+/// for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_channel_granularity(
+    QDMI_Session session, QDMI_SCPulseChannel channel, uint64_t *value);
+
+/// Query the minimum amplitude a pulse targeting a channel may use.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] channel is the pulse channel to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the minimum
+/// amplitude will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the minimum amplitude was successfully
+/// retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p channel, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the channel's minimum pulse amplitude.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the
+/// minimum amplitude can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_channel_amplitude_range_min(
+    QDMI_Session session, QDMI_SCPulseChannel channel, double *value);
+
+/// Query the maximum amplitude a pulse targeting a channel may use.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] channel is the pulse channel to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the maximum
+/// amplitude will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the maximum amplitude was successfully
+/// retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p channel, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the channel's maximum pulse amplitude.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the
+/// maximum amplitude can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_channel_amplitude_range_max(
+    QDMI_Session session, QDMI_SCPulseChannel channel, double *value);
+
+/// Query a pulse channel's carrier frequency, in Hertz.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] channel is the pulse channel to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the carrier
+/// frequency will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the carrier frequency was successfully
+/// retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p channel, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the channel's carrier frequency, for
+/// example, because the channel is a readout channel without a well-defined
+/// carrier.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the
+/// carrier frequency can be queried, but not in the current state of the
+/// session, for example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_channel_carrier_frequency(
+    QDMI_Session session, QDMI_SCPulseChannel channel, double *value);
+
+/// Query a pulse channel's rise time.
+///
+/// The rise time is the time the channel's hardware requires to go from
+/// minimal to maximal amplitude. Returned in units of the scale factor
+/// returned by @ref QDMI_session_query_sc_duration_scale_factor.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] channel is the pulse channel to query. Must not be @c NULL.
+/// @param[out] value is a pointer to the memory location where the rise time
+/// will be stored. Must not be @c NULL.
+///
+/// @returns @ref QDMI_SUCCESS if the rise time was successfully retrieved.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if @p session, @p channel, or @p
+/// value is @c NULL.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not support querying the channel's rise time.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and the rise
+/// time can be queried, but not in the current state of the session, for
+/// example, because the session is not initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_channel_rise_time(
+    QDMI_Session session, QDMI_SCPulseChannel channel, uint64_t *value);
+
+/// Query the pulse parameters available at a given channel.
+///
+/// Same role as @ref QDMI_session_query_sc_qubit_pulse_parameters, scoped to
+/// a channel instead of a site: enumerates whatever additional pulse-control
+/// quantities the device wants to expose at this channel by name, since the
+/// common ones already have their own functions.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] channel is the pulse channel to query. Must not be @c NULL.
+/// @param[in] size is the number of elements of type @ref
+/// QDMI_SCPulseParameter that the parameter @p values points to. Must be
+/// greater than or equal to the number of pulse parameters available at the
+/// channel, except when @p values is @c NULL, in which case it is ignored.
+/// @param[out] values is a pointer to the memory location where the pulse
+/// parameters will be stored. If this is @c NULL, it is ignored.
+/// @param[out] size_ret is the actual number of elements of type @ref
+/// QDMI_SCPulseParameter being queried. If this is @c NULL, it is ignored.
+///
+/// @returns @ref QDMI_SUCCESS if, when the @p values is not @c NULL, the
+/// pulse parameters were retrieved successfully.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if
+/// - @p session or @p channel is @c NULL, or
+/// - @p values is not @c NULL and @p size is less than the number of pulse
+///   parameters available at the channel.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not expose any additional pulse parameters at this channel.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and querying
+/// pulse parameters is supported, but they cannot be queried in the current
+/// state of the session, for example, because the session is not
+/// initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_channel_parameters(
+    QDMI_Session session, QDMI_SCPulseChannel channel, size_t size,
+    QDMI_SCPulseParameter *values, size_t *size_ret);
+
 /** @} */ // end of superconducting_pulse_session_interface
 
 struct QDMI_SCPulse_Interface_impl_d {
@@ -414,6 +698,37 @@ struct QDMI_SCPulse_Interface_impl_d {
   /// @see QDMI_session_query_sc_operation_pulse_program
   QDMI_session_query_sc_operation_pulse_program
       *session_query_sc_operation_pulse_program{};
+  /// @see QDMI_session_query_sc_pulse_channels
+  QDMI_session_query_sc_pulse_channels *session_query_sc_pulse_channels{};
+  /// @see QDMI_session_query_sc_pulse_channel_id
+  QDMI_session_query_sc_pulse_channel_id *session_query_sc_pulse_channel_id{};
+  /// @see QDMI_session_query_sc_pulse_channel_type
+  QDMI_session_query_sc_pulse_channel_type
+      *session_query_sc_pulse_channel_type{};
+  /// @see QDMI_session_query_sc_pulse_channel_qubits
+  QDMI_session_query_sc_pulse_channel_qubits
+      *session_query_sc_pulse_channel_qubits{};
+  /// @see QDMI_session_query_sc_pulse_channel_sample_duration
+  QDMI_session_query_sc_pulse_channel_sample_duration
+      *session_query_sc_pulse_channel_sample_duration{};
+  /// @see QDMI_session_query_sc_pulse_channel_granularity
+  QDMI_session_query_sc_pulse_channel_granularity
+      *session_query_sc_pulse_channel_granularity{};
+  /// @see QDMI_session_query_sc_pulse_channel_amplitude_range_min
+  QDMI_session_query_sc_pulse_channel_amplitude_range_min
+      *session_query_sc_pulse_channel_amplitude_range_min{};
+  /// @see QDMI_session_query_sc_pulse_channel_amplitude_range_max
+  QDMI_session_query_sc_pulse_channel_amplitude_range_max
+      *session_query_sc_pulse_channel_amplitude_range_max{};
+  /// @see QDMI_session_query_sc_pulse_channel_carrier_frequency
+  QDMI_session_query_sc_pulse_channel_carrier_frequency
+      *session_query_sc_pulse_channel_carrier_frequency{};
+  /// @see QDMI_session_query_sc_pulse_channel_rise_time
+  QDMI_session_query_sc_pulse_channel_rise_time
+      *session_query_sc_pulse_channel_rise_time{};
+  /// @see QDMI_session_query_sc_pulse_channel_parameters
+  QDMI_session_query_sc_pulse_channel_parameters
+      *session_query_sc_pulse_channel_parameters{};
 };
 
 /** @} */ // end of superconducting_pulse_interface
