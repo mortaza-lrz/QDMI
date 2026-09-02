@@ -406,6 +406,44 @@ typedef int QDMI_session_query_sc_pulse_implementation_name(
     QDMI_Session session, QDMI_SCPulseImplementation implementation,
     size_t size, char *value, size_t *size_ret);
 
+/// Query the pulse parameters associated with a specific pulse implementation.
+///
+/// Same role as @ref QDMI_session_query_sc_qubit_pulse_parameters, but scoped
+/// to one specific @ref QDMI_SCPulseImplementation "implementation" of an
+/// operation instead of a site: enumerates whatever pulse-control quantities
+/// that implementation's waveform depends on.
+///
+/// @param[in] session is the session used for the query. Must not be @c NULL.
+/// @param[in] implementation is the pulse implementation to query. Must not
+/// be @c NULL.
+/// @param[in] size is the number of elements of type @ref QDMI_SCPulseParameter
+/// that fit into @p values. Must be greater than or equal to the number of
+/// parameters required for the implementation, except when @p values is @c
+/// NULL, in which case it is ignored.
+/// @param[out] values is a pointer to the memory location where the pulse
+/// parameters will be stored. If this is @c NULL, it is ignored.
+/// @param[out] size_ret is the actual number of elements of type @ref
+/// QDMI_SCPulseParameter in the pulse implementation being queried. If this is
+/// @c NULL, it is ignored.
+///
+/// @returns @ref QDMI_SUCCESS if, when the @p values is not @c NULL, the
+/// pulse parameters were retrieved successfully.
+/// @returns @ref QDMI_ERROR_INVALIDARGUMENT if
+/// - @p session or @p implementation is @c NULL, or
+/// - @p values is not @c NULL and @p size is less than the number of pulse
+///   parameters associated with the implementation.
+/// @returns @ref QDMI_ERROR_NOTSUPPORTED if the arguments are valid and the
+/// QPU does not expose any additional pulse parameters for this
+/// implementation.
+/// @returns @ref QDMI_ERROR_BADSTATE if the arguments are valid and querying
+/// pulse parameters is supported, but they cannot be queried in the current
+/// state of the session, for example, because the session is not
+/// initialized.
+/// @returns @ref QDMI_ERROR_FATAL if an unexpected error occurred.
+typedef int QDMI_session_query_sc_pulse_implementation_parameters(
+    QDMI_Session session, QDMI_SCPulseImplementation implementation,
+    size_t size, QDMI_SCPulseParameter *values, size_t *size_ret);
+
 /// Query an operation's pulse-level implementation, as an OpenPulse program.
 ///
 /// This is the pulse-level realization of the operation on the given qubits
@@ -790,6 +828,9 @@ struct QDMI_SCPulse_Interface_impl_d {
   /// @see QDMI_session_query_sc_pulse_implementation_name
   QDMI_session_query_sc_pulse_implementation_name
       *session_query_sc_pulse_implementation_name{};
+  /// @see QDMI_session_query_sc_pulse_implementation_parameters
+  QDMI_session_query_sc_pulse_implementation_parameters
+      *session_query_sc_pulse_implementation_parameters{};
   /// @see QDMI_session_query_sc_operation_pulse_program
   QDMI_session_query_sc_operation_pulse_program
       *session_query_sc_operation_pulse_program{};
